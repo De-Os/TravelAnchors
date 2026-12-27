@@ -6,13 +6,7 @@
 
 Port of [Travel Anchors](https://www.curseforge.com/minecraft/mc-mods/travel-anchors) to newer minecraft version.
 
-## NeoForge 26.1.2
-
-This port requires Minecraft 26.1.2, NeoForge 26.1.2.130 or later for that Minecraft version, Java 25, and [LibX 26.1.2-7.0.6](https://modrinth.com/mod/libx). Ender IO is not required. Build the mod with `./gradlew build`; the JAR is under `build/libs/`.
-
-Back up existing worlds before upgrading. The port imports a legacy dimension’s `travelanchors.dat` without overwriting it. Legacy names and positions are preserved. Old numeric camouflage IDs are not reliable across versions, so imported anchors use the default preview until their chunks load and the block entities restore their named camouflage states. The updated index is stored separately in `data/travelanchors/anchors.dat` within each dimension.
-
-## Features
+## Feautres
 
 ### Travel Anchor Block
 Craft -> place -> give it a name -> lock -> use!

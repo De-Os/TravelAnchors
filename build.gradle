@@ -18,10 +18,11 @@ version = mod_version
 group = mod_group_id
 
 repositories {
+    mavenLocal()
+
     maven {
-        name = 'Modrinth'
-        url = 'https://api.modrinth.com/maven'
-        content { includeGroup 'maven.modrinth' }
+        name = 'ModdingX Maven'
+        url = 'https://maven.moddingx.org/release'
     }
 }
 
@@ -132,8 +133,8 @@ dependencies {
     // http://www.gradle.org/docs/current/userguide/artifact_dependencies_tutorial.html
     // http://www.gradle.org/docs/current/userguide/dependency_management.html
 
-    annotationProcessor "maven.modrinth:libx:${libx_version}"
-    implementation "maven.modrinth:libx:${libx_version}"
+    annotationProcessor "org.moddingx:LibX:${libx_version}"
+    implementation "org.moddingx:LibX:${libx_version}"
 }
 
 // This block of code expands all declared replace properties in the specified resource targets.
