@@ -50,13 +50,14 @@ public record ClientEventMessage(
                 }
                 break;
             case actionTypeEmptyHandInteract:
-                if(TeleportHandler.canBlockTeleport(player) && !player.isShiftKeyDown()){
-                    TeleportHandler.anchorTeleport(player.getCommandSenderWorld(), player, player.blockPosition().immutable().below(), InteractionHand.MAIN_HAND);
+                if (TeleportHandler.canBlockTeleport(player) && player.getMainHandItem().isEmpty()
+                        && player.getOffhandItem().isEmpty()) {
+                    TeleportHandler.anchorTeleport(player.level(), player, player.blockPosition().immutable().below(), InteractionHand.MAIN_HAND);
                 }
                 break;
             case actionTypeJumpTeleport:
                 if(TeleportHandler.canBlockTeleport(player) && !player.isShiftKeyDown()){
-                    TeleportHandler.anchorTeleport(player.getCommandSenderWorld(), player, player.blockPosition().immutable().below(), null);
+                    TeleportHandler.anchorTeleport(player.level(), player, player.blockPosition().immutable().below(), null);
                 }
                 break;
         }

@@ -11,7 +11,7 @@ public class ModEnchantments {
 
     public static final ResourceKey<Enchantment> TELEPORTATION_RANGE = ResourceKey.create(
             Registries.ENCHANTMENT,
-            TravelAnchors.getInstance().resource("teleportation_range")
+            TravelAnchors.location("teleportation_range")
     );
 
     public static void bootstrap(BootstrapContext<Enchantment> context) {
@@ -34,6 +34,6 @@ public class ModEnchantments {
     }
 
     private static void register(BootstrapContext<Enchantment> context, ResourceKey<Enchantment> key, Enchantment.Builder builder) {
-        context.register(key, builder.build(key.location()));
+        context.register(key, builder.build(key.identifier()));
     }
 }

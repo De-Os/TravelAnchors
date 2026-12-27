@@ -89,7 +89,7 @@ description='''${mod_description}'''
 [[dependencies.${mod_id}]]
     modId='libx'
     type="required"
-    versionRange="[${minecraft_version}-6.0.3,)"
+    versionRange="[${libx_version},)"
     ordering="NONE"
     side="BOTH"
 

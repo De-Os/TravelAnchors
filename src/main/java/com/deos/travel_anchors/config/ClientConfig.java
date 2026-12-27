@@ -1,15 +1,10 @@
 package com.deos.travel_anchors.config;
 
-import net.neoforged.neoforge.common.ModConfigSpec;
 import org.moddingx.libx.annotation.config.RegisterConfig;
 import org.moddingx.libx.config.Config;
 
 @RegisterConfig(value = "client", client = true)
 public class ClientConfig {
-
-    private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
-
-    public static final ModConfigSpec SPEC = BUILDER.build();
 
     @Config({
             "When this is set, wou won't be able to use the elevation feature of travel anchors",

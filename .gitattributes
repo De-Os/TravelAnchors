@@ -3,3 +3,5 @@
 # are changed when only line endings change.
 src/generated/**/.cache/cache text eol=lf
 src/generated/**/*.json text eol=lf
+# Gradle generates its Windows wrapper with CRLF; keep that in the checkout, not in Git.
+gradlew.bat text eol=crlf
