@@ -1,7 +1,5 @@
 package com.deos.travel_anchors.config;
 
-import net.minecraft.network.chat.Component;
-import net.neoforged.neoforge.common.ModConfigSpec;
 import org.moddingx.libx.annotation.config.RegisterConfig;
 import org.moddingx.libx.config.validate.DoubleRange;
 import org.moddingx.libx.config.validate.IntRange;
@@ -9,10 +7,6 @@ import org.moddingx.libx.config.validate.IntRange;
 @RegisterConfig("common")
 public class Config
 {
-    private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
-
-    public static final ModConfigSpec SPEC = BUILDER.build();
-
     @org.moddingx.libx.config.Config("The maximum angle you can look at the Travel Anchor to teleport.")
     @DoubleRange(min = 1)
     public static double max_angle = 30;

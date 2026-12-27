@@ -7,7 +7,7 @@ import com.deos.travel_anchors.gui.LangHolder;
 import com.deos.travel_anchors.item.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
@@ -60,7 +60,7 @@ public class TeleportHandler {
 
     public static boolean teleportPlayer(Player player, @Nullable Pair<BlockPos, String> anchor, @Nullable InteractionHand hand) {
         if (anchor != null) {
-            if (!player.level().isClientSide) {
+            if (!player.level().isClientSide()) {
                 Vec3 teleportVec = checkTeleport(player, anchor.getLeft().above());
                 if (teleportVec == null) {
                     return false;
@@ -71,14 +71,14 @@ public class TeleportHandler {
             if (hand != null) {
                 player.swing(hand, true);
             }
-            player.playNotifySound(SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1F, 1F);
-            if (!player.level().isClientSide && anchor.getRight() != null && !anchor.getRight().isEmpty()) {
-                player.displayClientMessage(LangHolder.MESSAGES_TP_SUCCESS.getComponent(anchor.getRight()), true);
+            playTeleportSound(player);
+            if (!player.level().isClientSide() && anchor.getRight() != null && !anchor.getRight().isEmpty()) {
+                player.sendOverlayMessage(LangHolder.MESSAGES_TP_SUCCESS.getComponent(anchor.getRight()));
             }
             return true;
         } else {
-            if (!player.level().isClientSide) {
-                player.displayClientMessage(LangHolder.MESSAGES_TP_FAIL.getComponent(), true);
+            if (!player.level().isClientSide()) {
+                player.sendOverlayMessage(LangHolder.MESSAGES_TP_FAIL.getComponent());
             }
             return false;
         }
@@ -98,7 +98,7 @@ public class TeleportHandler {
             }
         }
         if (target != null) {
-            if (!player.level().isClientSide) {
+            if (!player.level().isClientSide()) {
                 Vec3 teleportVec = checkTeleport(player, target);
                 if (teleportVec == null) {
                     return false;
@@ -107,31 +107,26 @@ public class TeleportHandler {
             }
             player.fallDistance = 0;
             player.swing(hand, true);
-            player.playNotifySound(SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1F, 1F);
+            playTeleportSound(player);
             return true;
         } else {
-            if (!player.level().isClientSide) {
-                player.displayClientMessage(LangHolder.MESSAGES_HOP_FAIL.getComponent(), true);
+            if (!player.level().isClientSide()) {
+                player.sendOverlayMessage(LangHolder.MESSAGES_HOP_FAIL.getComponent());
             }
             return false;
         }
     }
 
     public static boolean canTeleportTo(BlockGetter level, BlockPos target) {
-        BlockState firstAboveBlockState = level.getBlockState(target.immutable().above(1));
-        BlockState secondAboveBlockState = level.getBlockState(target.immutable().above(2));
-
-        return (
-                !firstAboveBlockState.isSolidRender(level, target)
-                        &&
-                        !secondAboveBlockState.isSolidRender(level, target)
-                        &&
-                        !firstAboveBlockState.canOcclude()
-                        &&
-                        !secondAboveBlockState.canOcclude()
-                        &&
-                        target.getY() >= level.getMinBuildHeight()
-        );
+        BlockPos first = target.above();
+        BlockPos second = first.above();
+        if (level.isOutsideBuildHeight(target) || level.isOutsideBuildHeight(second)) {
+            return false;
+        }
+        BlockState firstState = level.getBlockState(first);
+        BlockState secondState = level.getBlockState(second);
+        return !firstState.isSolidRender() && !secondState.isSolidRender()
+                && !firstState.canOcclude() && !secondState.canOcclude();
     }
 
     public static boolean canPlayerTeleportAnyHand(Player player) {
@@ -154,7 +149,7 @@ public class TeleportHandler {
     private static double getAngleRadians(Vec3 positionVec, BlockPos anchor, float yRot, float xRot) {
         Vec3 blockVec = new Vec3(anchor.getX() + 0.5 - positionVec.x, anchor.getY() + 1.0 - positionVec.y, anchor.getZ() + 0.5 - positionVec.z).normalize();
         Vec3 lookVec = Vec3.directionFromRotation(xRot, yRot).normalize();
-        return Math.acos(lookVec.dot(blockVec));
+        return Math.acos(Mth.clamp(lookVec.dot(blockVec), -1, 1));
     }
 
     public static double getMaxDistance(Player player) {
@@ -183,7 +178,8 @@ public class TeleportHandler {
         Pair<BlockPos, String> anchor = null;
         if (state.getBlock() == ModBlocks.travelAnchor && canTeleportTo(level, searchPos)) {
             BlockPos target = searchPos.immutable();
-            String name = ModBlocks.travelAnchor.getBlockEntity(level, target).getName();
+            var tile = ModBlocks.travelAnchor.getBlockEntity(level, target);
+            String name = tile == null ? "" : tile.getName();
             anchor = Pair.of(target, name.isEmpty() ? null : name);
         }
         return teleportPlayer(player, anchor, null);
@@ -202,19 +198,27 @@ public class TeleportHandler {
         Pair<BlockPos, String> anchor = null;
         if (state.getBlock() == ModBlocks.travelAnchor && canTeleportTo(level, searchPos)) {
             BlockPos target = searchPos.immutable();
-            String name = ModBlocks.travelAnchor.getBlockEntity(level, target).getName();
+            var tile = ModBlocks.travelAnchor.getBlockEntity(level, target);
+            String name = tile == null ? "" : tile.getName();
             anchor = Pair.of(target, name.isEmpty() ? null : name);
         }
         return teleportPlayer(player, anchor, null);
     }
 
+    private static void playTeleportSound(Player player) {
+        if (!player.level().isClientSide()) {
+            player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
+                    SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1F, 1F);
+        }
+    }
+
     @Nullable
     private static Vec3 checkTeleport(Player player, BlockPos target) {
-        if (!Config.fireTeleportEvent) {
+        if (!Config.fireTeleportEvent || !(player.level() instanceof ServerLevel serverLevel)) {
             return new Vec3(target.getX() + 0.5, target.getY(), target.getZ() + 0.5);
         }
 
-        EntityTeleportEvent event = new EntityTeleportEvent(player, target.getX() + 0.5, target.getY(), target.getZ() + 0.5);
+        EntityTeleportEvent event = new EntityTeleportEvent(player, serverLevel, target.getX() + 0.5, target.getY(), target.getZ() + 0.5);
 
         if (NeoForge.EVENT_BUS.post(event).isCanceled()) {
             return null;

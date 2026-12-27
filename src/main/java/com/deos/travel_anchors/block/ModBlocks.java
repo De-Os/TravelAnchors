@@ -1,13 +1,19 @@
 package com.deos.travel_anchors.block;
 
 import com.deos.travel_anchors.block.custom.TravelAnchorBlock;
-import com.deos.travel_anchors.gui.TravelAnchorMenu;
-import com.deos.travel_anchors.block.custom.TravelAnchorTile;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
 import org.moddingx.libx.annotation.registration.RegisterClass;
-import org.moddingx.libx.base.tile.MenuBlockBE;
 
 @RegisterClass(registry = "BLOCK", priority = 1)
 public class ModBlocks {
 
-    public static final MenuBlockBE<TravelAnchorTile, TravelAnchorMenu> travelAnchor = new TravelAnchorBlock();
+    // LibX injects the registry ID into the properties passed to this constructor call.
+    public static final TravelAnchorBlock travelAnchor = new TravelAnchorBlock(
+            Properties.of()
+                    .dynamicShape()
+                    .strength(2f)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL)
+    );
 }

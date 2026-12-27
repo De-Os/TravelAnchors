@@ -11,7 +11,7 @@ public class ModTags {
         public static final TagKey<Item> TELEPORTATION_RANGE_APPLICABLE = createTag("teleportation_range_applicable");
 
         private static TagKey<Item> createTag(String name){
-            return ItemTags.create(TravelAnchors.getInstance().resource(name));
+            return ItemTags.create(TravelAnchors.location(name));
         }
     }
 }
